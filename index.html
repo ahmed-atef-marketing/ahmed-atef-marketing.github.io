@@ -395,7 +395,7 @@ function build(){
  var hw=hero.clientWidth,hh=hero.clientHeight,pad=parseFloat(getComputedStyle(cv).left)||24;
  var maxW=Math.min(hw-2*pad,hw<761?hw-2*pad:Math.min(hw*.5,780));
  var maxH=hh*(hw<761?.30:.56);
- G=hw<761?6:9;
+ G=hw<761?5:7;
  var m=document.createElement('canvas').getContext('2d');
  var fs=200;m.font='900 '+fs+'px "Big Shoulders Display",Impact,sans-serif';
  var tw=Math.max(m.measureText('AHMED').width,m.measureText('ATEF').width);
@@ -413,7 +413,7 @@ function build(){
 }
 function draw(t){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
- var R=G*11,r=G*.36,sz=r*2;
+ var R=G*11,r=G*.28,sz=r*2;
  if(act>0.01){var gr=ctx.createRadialGradient(sx,sy,0,sx,sy,R*1.1);gr.addColorStop(0,'rgba(200,255,0,'+.16*act+')');gr.addColorStop(1,'rgba(200,255,0,0)');ctx.fillStyle=gr;ctx.fillRect(sx-R*1.2,sy-R*1.2,R*2.4,R*2.4)}
  ctx.fillStyle='#e8e8e2';var lime=[];
  for(var i=0;i<dots.length;i++){var p=dots[i],dx=p[0]-sx,dy=p[1]-sy,dd=dx*dx+dy*dy;
