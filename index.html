@@ -430,7 +430,7 @@ function draw(t){
    L.push([sx+Math.cos(ang)*nd,sy+Math.sin(ang)*nd,ang,k]);
   }else ctx.fillRect(p[0]-r,p[1]-r,sz,sz)}
  ctx.fillStyle='#c8ff00';
- for(i=0;i<L.length;i++){var q=L[i];len=sz*(1+q[3]*5);ctx.save();ctx.translate(q[0],q[1]);ctx.rotate(q[2]);ctx.fillRect(-len/2,-r*.8,len,r*1.6);ctx.restore()}
+ for(i=0;i<L.length;i++){var q=L[i];len=sz*(1+q[3]*3);ctx.save();ctx.translate(q[0],q[1]);ctx.rotate(q[2]+1.5708);ctx.fillRect(-len/2,-r*.8,len,r*1.6);ctx.restore()}
  if(R>2){ctx.fillRect(sx-G*.55,sy-G*.55-G*.7,G*1.1,G*1.1);ctx.fillRect(sx-G*.55,sy-G*.55+G*.7,G*1.1,G*1.1)}
 }
 function loop(t){
