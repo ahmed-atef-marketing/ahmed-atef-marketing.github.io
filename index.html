@@ -229,7 +229,17 @@ a{color:inherit;text-decoration:none}
 #dotname{top:auto}
 .hero-meta{position:relative;left:auto;right:auto;bottom:auto;margin:6px var(--pad) 0;order:2}
 #dots{display:none}.hero-photo{opacity:0;transition:opacity 1.4s ease .1s}.hero.go .hero-photo{opacity:.95}.js #introdots{display:block}}
-#introdots{display:none;position:absolute;left:0;top:0;z-index:2;pointer-events:none}
+#introdots{display:block;position:absolute;left:0;top:0;z-index:2;pointer-events:none}
+
+.cgrid{display:flex;justify-content:flex-start;align-items:center;gap:clamp(32px,5vw,72px);margin-top:40px;flex-wrap:wrap}
+.cgrid .mail{grid-column:auto;display:inline-block}
+.cgrid .links{margin-top:24px;flex-wrap:wrap}
+.cgrid .mag{grid-column:auto;justify-self:auto;flex:none}
+.cvrow{display:flex;gap:16px;flex-wrap:wrap;margin-top:44px}
+.cvrow .cvbtn{margin-top:0}
+@media(max-width:760px){.cvrow .cvbtn{width:100%;justify-content:space-between}.cgrid .mag{width:120px}}
+@media(min-width:761px){.hero-meta .lead{font-size:clamp(36px,3.7vw,60px)}.hero-meta{grid-template-columns:1.9fr 1fr 1fr auto}
+.js .hero-photo{opacity:0;transition:opacity 1.4s ease .1s}.js .hero.go .hero-photo{opacity:.92}}
 </style>
 <script>document.documentElement.className='js'</script>
 </head>
@@ -255,7 +265,7 @@ a{color:inherit;text-decoration:none}
   <div class="hero-meta">
     <div class="lead rv">A marketer who <em>delivers</em><br>what he plans</div>
     <p class="rv">Marketing manager. Ten years of campaigns, exhibitions and events across Saudi Arabia and Egypt.</p>
-    <p class="rv">Based in Riyadh, Saudi Arabia. Agency side since 2017.</p>
+    <p class="rv">Based in Riyadh, Saudi Arabia and 6th of October, Egypt. Agency side since 2017.</p>
     <div class="scroll rv"><i></i>Scroll</div>
   </div>
 </section>
@@ -329,12 +339,19 @@ a{color:inherit;text-decoration:none}
   <div class="kick rv"><i></i><b>08</b> Contact</div>
   <h2 class="disp"><span class="ln">Let’s make it</span><br><span class="ln"><span class="acid">happen</span></span></h2>
   <div class="crow">
-    <p class="rv">Based in Riyadh, Saudi Arabia. Reach me for marketing, exhibition and event work, in Arabic or English.</p>
-    <a class="mail rv" href="mailto:ahmedatef20112@gmail.com">ahmedatef20112@gmail.com</a>
+    <p class="rv">Based in Riyadh, Saudi Arabia and 6th of October, Egypt. Reach me for marketing, exhibition and event work, in Arabic or English.</p>
+  </div>
+  <div class="cgrid">
+    <div class="cinfo">
+      <a class="mail rv" href="mailto:ahmedatef20112@gmail.com">ahmedatef20112@gmail.com</a>
+      <div class="links"><a href="tel:+966561141947">Saudi Arabia +966 56 114 1947</a><a href="tel:+201201531313">Egypt +20 120 153 1313</a><a href="https://www.linkedin.com/in/ahmed-a-a3751a127" target="_blank" rel="noopener">LinkedIn ↗</a></div>
+    </div>
     <a class="mag" id="mag" href="tel:+966561141947"><span>Call<br>me</span></a>
   </div>
-  <a class="cvbtn rv" href="Ahmed-Atef-CV.pdf" download>Download CV (PDF) <span>↓</span></a>
-  <div class="links"><a href="tel:+966561141947">+966 56 114 1947</a><a href="https://www.linkedin.com/in/ahmed-a-a3751a127" target="_blank" rel="noopener">LinkedIn ↗</a></div>
+  <div class="cvrow">
+    <a class="cvbtn rv" href="Ahmed-Atef-CV-Saudi-Arabia.pdf" download>CV (Saudi Arabia) <span>↓</span></a>
+    <a class="cvbtn rv" href="Ahmed-Atef-CV-Egypt.pdf" download>CV (Egypt) <span>↓</span></a>
+  </div>
   <div class="foot"><span>Ahmed Atef — Marketing Manager</span><a href="#top">Back to top ↑</a></div>
 </section>
 </main>
@@ -391,7 +408,7 @@ $('.hero').addEventListener('pointermove',function(e){var r=cv.getBoundingClient
 var gap=26,t=0;
 (function draw(){t+=.016;cx.clearRect(0,0,W,H);
  for(var y=gap/2;y<H;y+=gap)for(var x=gap/2;x<W;x+=gap){
-  var d=Math.hypot(x-mx,y-my),near=Math.max(0,1-d/160);
+  var d=Math.hypot(x-mx,y-my),near=0;
   var base=.07+.05*Math.sin(x*.01+y*.013+t);
   var a=Math.min(1,base+near*.9),s=1+near*3.2;
   cx.fillStyle=near>0.05?'rgba(212,255,63,'+a+')':'rgba(236,234,228,'+base+')';
@@ -437,22 +454,18 @@ function build(){
 function place(){var m=hero.querySelector('.hero-meta');if(hero.clientWidth<761){var im=hero.querySelector('.hero-photo');var ph=im.offsetHeight;var t=Math.max(0,ph-H*.66);cv.style.top=t+'px';m.style.marginTop=Math.max(6,t+H-ph+18)+'px'}else{cv.style.top='';m.style.marginTop=''}}
 addEventListener('load',place);addEventListener('resize',place);
 hero.querySelector('.hero-photo').addEventListener('load',place);
-if(!reduce&&hero.clientWidth<761)requestAnimationFrame(introLoop);
+if(!reduce)requestAnimationFrame(introLoop);else hero.classList.add('go');
 function draw(t){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
- if(!introDone&&hero.clientWidth<761)return;
- var R=G*11*(act>0?act:0),r=G*.31,sz=r*2,i,p,dx,dy,dd,dist,k,ang,nd,len,wob,L=[];
+ if(!introDone)return;
+ var R=Math.max(54,G*6)*(act>0?act:0),r=G*.31,i,p,dx,dy,dd,dist,ang,nd,L=[];
  ctx.fillStyle='#e8e8e2';
  for(i=0;i<dots.length;i++){p=dots[i];dx=p[0]-sx;dy=p[1]-sy;dd=dx*dx+dy*dy;
-  if(R>2&&dd<R*R){dist=Math.sqrt(dd)||.001;k=1-dist/R;ang=Math.atan2(dy,dx);
-   wob=Math.sin(ang*5+t/380+dist/14)*k*G*.5;
-   nd=R*(.55+.45*Math.pow(dist/R,1.4))+wob;
-   ang+=k*.5*Math.sin(t/700);
-   L.push([sx+Math.cos(ang)*nd,sy+Math.sin(ang)*nd,ang,k]);
-  }else ctx.beginPath();ctx.arc(p[0],p[1],r,0,6.2832);ctx.fill()}
+  if(R>2&&dd<R*R){dist=Math.sqrt(dd);ang=dist<.001?i:Math.atan2(dy,dx);nd=R*(.8+.2*Math.pow(dist/R,1.3));
+   L.push([sx+Math.cos(ang)*nd,sy+Math.sin(ang)*nd])}
+  else{ctx.beginPath();ctx.arc(p[0],p[1],r,0,6.2832);ctx.fill()}}
  ctx.fillStyle='#c8ff00';
- for(i=0;i<L.length;i++){var q=L[i];len=sz*(1+q[3]*3);ctx.save();ctx.translate(q[0],q[1]);ctx.rotate(q[2]+1.5708);ctx.fillRect(-len/2,-r*.8,len,r*1.6);ctx.restore()}
- if(R>2){ctx.fillRect(sx-G*.55,sy-G*.55-G*.7,G*1.1,G*1.1);ctx.fillRect(sx-G*.55,sy-G*.55+G*.7,G*1.1,G*1.1)}
+ for(i=0;i<L.length;i++){ctx.beginPath();ctx.arc(L[i][0],L[i][1],r*.85,0,6.2832);ctx.fill()}
 }
 var introDone=reduce,ic=null,ix=null,ip=null,iT0=0;
 function introLoop(now){
