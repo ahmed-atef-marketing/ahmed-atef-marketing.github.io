@@ -175,6 +175,41 @@ a{color:inherit;text-decoration:none}
  .crow p,.mail,.mag{grid-column:1/13;justify-self:start}
  .links{flex-wrap:wrap}
 }
+
+/* v2 additions */
+.tl{border-top:1px solid var(--dim)}
+.job{display:grid;grid-template-columns:minmax(180px,.8fr) 2.2fr;gap:24px 40px;padding:36px 0;border-bottom:1px solid var(--dim)}
+.job .when{font-family:var(--d);font-weight:800;font-size:26px;color:var(--acid);text-transform:uppercase;line-height:1.05}
+.job .when small{display:block;font-family:var(--b);font-weight:400;font-size:14px;color:var(--smoke);text-transform:none;margin-top:8px}
+.job h4{font-family:var(--d);font-weight:900;text-transform:uppercase;font-size:clamp(34px,3.6vw,56px);line-height:.9;margin-bottom:6px}
+.job .co{color:var(--smoke);font-size:16px;margin-bottom:20px}
+.job .kp{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.job .kp span{font-size:14px;padding:7px 14px;border-radius:999px;background:var(--acid);color:var(--bg);font-weight:500}
+.job ul{list-style:none;display:grid;gap:10px;color:var(--smoke);font-size:15.5px;max-width:70ch}
+.job li{padding-left:20px;position:relative}
+.job li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;background:var(--acid)}
+.edu{margin-top:32px;color:var(--smoke);font-size:15px}.edu b{color:var(--bone);font-weight:500}
+.skl{display:grid;grid-template-columns:1fr;gap:16px;max-width:980px}
+.sk{background:var(--panel);padding:28px 32px;display:grid;grid-template-columns:96px minmax(180px,.8fr) 2fr;gap:12px 32px;align-items:center}
+.sk .n{font-family:var(--d);font-weight:900;font-size:72px;line-height:.8;color:var(--acid)}
+.sk h3{font-family:var(--d);font-weight:800;text-transform:uppercase;font-size:34px;line-height:.9}
+.sk .t{display:flex;flex-wrap:wrap;gap:8px}
+.sk .t span{font-size:14px;padding:8px 14px;border-radius:999px;background:#1f1f22;color:var(--bone);transition:background .3s,color .3s}
+.sk .t span:hover{background:var(--acid);color:var(--bg)}
+.cstrip{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px var(--pad) 28px;margin:0 calc(var(--pad)*-1);-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--acid) var(--panel)}
+.cc{color:inherit;flex:0 0 clamp(300px,30vw,460px);scroll-snap-align:start;background:var(--panel);position:relative;overflow:hidden;padding:26px;display:flex;flex-direction:column;gap:16px;isolation:isolate}
+.cc::before{content:"";position:absolute;inset:0;background:var(--acid);transform:translateY(101%);transition:transform .8s var(--ease);z-index:-1}
+.cc .top{display:flex;justify-content:space-between;align-items:flex-start;color:var(--smoke);font-size:15px;transition:color .5s}
+.cc .idx{font-family:var(--d);font-weight:900;font-size:clamp(90px,8vw,130px);line-height:.75;color:transparent;-webkit-text-stroke:1.5px var(--dim);transition:-webkit-text-stroke-color .5s}
+.cc .ph{aspect-ratio:1.91;overflow:hidden;background:#f1f0ec}
+.cc .ph img{width:100%;height:100%;object-fit:contain;display:block}
+.cc h3{font-family:var(--d);font-weight:900;text-transform:uppercase;font-size:clamp(30px,2.6vw,42px);line-height:.92}
+.cc .by{color:var(--smoke);font-size:15px;transition:color .5s}
+@media (hover:hover){.cc:hover::before{transform:none}.cc:hover{color:var(--bg)}.cc:hover .top,.cc:hover .by{color:#26290f}.cc:hover .idx{-webkit-text-stroke-color:var(--bg)}}
+.hint{color:var(--smoke);font-size:14px;margin:-24px 0 24px}
+.cvbtn{display:inline-flex;align-items:center;gap:12px;margin-top:40px;padding:18px 30px;border-radius:999px;background:var(--acid);color:var(--bg);font-weight:500;font-size:18px;transition:transform .4s var(--ease)}
+.cvbtn:hover{transform:translateY(-3px)}
+@media (max-width:760px){.job{grid-template-columns:1fr}.sk{grid-template-columns:1fr;padding:24px}.sk .n{font-size:56px}.cc{flex-basis:80vw}}
 @media (prefers-reduced-motion:reduce){.loader{display:none}.js .rv{opacity:1;transform:none}.track2{animation:none}}
 </style>
 <script>document.documentElement.className='js'</script>
@@ -187,6 +222,8 @@ a{color:inherit;text-decoration:none}
     <li><a href="#work" data-t="Work"><span>Work</span></a></li>
     <li><a href="#shows" data-t="Shows"><span>Shows</span></a></li>
     <li><a href="#process" data-t="Process"><span>Process</span></a></li>
+    <li><a href="#experience" data-t="Experience"><span>Experience</span></a></li>
+    <li><a href="#skills" data-t="Skills"><span>Skills</span></a></li>
     <li><a href="#contact" data-t="Contact"><span>Contact</span></a></li>
   </ul>
 </header>
@@ -249,20 +286,33 @@ a{color:inherit;text-decoration:none}
 </section>
 
 <section class="xp pad" id="experience">
-  <div class="kick rv"><i></i><b>05</b> Where I have worked</div>
-  <div class="xgrid" id="xgrid"></div>
+  <div class="kick rv"><i></i><b>05</b> Experience</div>
+  <div class="tl" id="xgrid"></div>
+  <p class="edu rv"><b>Education:</b> Bachelor of Computer Science, Higher Institute for Computer Science and Information Systems, 6th of October City, Egypt.</p>
+</section>
+
+<section class="xp pad" id="skills">
+  <div class="kick rv"><i></i><b>06</b> Skills</div>
+  <div class="skl" id="skl"></div>
+</section>
+
+<section class="xp pad" id="certs">
+  <div class="kick rv"><i></i><b>07</b> Courses and certifications</div>
+  <p class="hint rv">Scroll sideways. Each card opens the certificate on Coursera.</p>
+  <div class="cstrip" id="certl"></div>
 </section>
 
 <div class="brands" role="region" aria-label="Brands and shows"><div class="track2" id="brands"></div></div>
 
 <section class="contact pad" id="contact">
-  <div class="kick rv"><i></i><b>06</b> Contact</div>
+  <div class="kick rv"><i></i><b>08</b> Contact</div>
   <h2 class="disp"><span class="ln">Let’s make it</span><br><span class="ln"><span class="acid">happen</span></span></h2>
   <div class="crow">
     <p class="rv">Based in Riyadh, Saudi Arabia. Reach me for marketing, exhibition and event work, in Arabic or English.</p>
     <a class="mail rv" href="mailto:ahmedatef20112@gmail.com">ahmedatef20112@gmail.com</a>
     <a class="mag" id="mag" href="tel:+966561141947"><span>Call<br>me</span></a>
   </div>
+  <a class="cvbtn rv" href="Ahmed-Atef-CV.pdf" download>Download CV (PDF) <span>↓</span></a>
   <div class="links"><a href="tel:+966561141947">+966 56 114 1947</a><a href="https://www.linkedin.com/in/ahmed-a-a3751a127" target="_blank" rel="noopener">LinkedIn ↗</a></div>
   <div class="foot"><span>Ahmed Atef — Marketing Manager</span><a href="#top">Back to top ↑</a></div>
 </section>
@@ -277,7 +327,10 @@ var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 var tr=$('#track');
 tr.innerHTML=D.projects.map(function(p,i){return '<a class="card" href="#work" data-i="'+(i+1)+'"><div class="top"><span>'+p[2]+' / '+p[3]+'</span><span class="idx">'+String(i+1).padStart(2,'0')+'</span></div><div class="ph"><img src="'+IMG[p[0]]+'" alt="'+p[1]+'" loading="lazy"></div><div><h3>'+p[1]+'</h3><p class="ds">'+p[4]+'</p><div class="rs">'+p[5].map(function(r){return '<span>'+r+'</span>'}).join('')+'</div></div></a>'}).join('');
 $('#plist').innerHTML=['BIG5','Cityscape','ICE','WaterX','SAHARY','INDEX','SaudiDerm'].map(function(n){return '<span class="i">'+n+'</span>'}).join('<span class="sep"> / </span>');
-$('#xgrid').innerHTML=D.jobs.map(function(j){return '<div class="x rv"><div class="y">'+j[0]+'</div><h4>'+j[1]+'</h4><div class="c">'+j[2]+'</div><p>'+j[3]+'</p></div>'}).join('');
+var JOBS=[{"d": "Aug 2025 to now", "s": "Riyadh, Saudi Arabia", "r": "Marketing Manager", "c": "Buyue Marketing Agency", "k": ["$750K budget", "25 influencers", "SAR 85M client sales", "~15% sales growth", "SAR 1.5M B2B deals"], "b": ["Lead marketing strategy, brand identity and integrated campaigns for client businesses across Saudi Arabia.", "Directed a $750K annual budget for MLAY (laser devices): paid advertising and influencer campaigns across the online store, Noon, Amazon and Trendyol.", "Supervise the social media and content team managing 25 client accounts, with monthly performance reporting.", "Led the Isuzu School Activation CSR campaign: 20 schools, five Saudi cities, about 22,000 students, about 40,000 organic video views.", "Directed booth design, production and installation for BIG5 Saudi Arabia and SaudiDerm, and a Ramadan activation for Ashwai Company."]}, {"d": "Aug 2024 to Aug 2025", "s": "Riyadh, Saudi Arabia", "r": "Marketing Team Leader", "c": "Rawayie Al-Naht", "k": ["Leads +20%", "Web sessions +30%", "2x ROI on $70K", "SAR 500K B2B deals"], "b": ["Led digital and offline campaigns that increased qualified leads by 20%.", "Directed the full design, production and installation of the INDEX Riyadh 2024 booth.", "Aligned creative, sales and product teams, with a 30% uplift in website sessions.", "Introduced performance dashboards for campaign tracking, with engagement up 15%."]}, {"d": "May 2021 to Aug 2024", "s": "Cairo, Egypt", "r": "Senior Marketing Executive", "c": "Tervina Egypt Group (Aman Group)", "k": ["10+ national events", "500+ B2B leads", "$500K yearly budget", "Team productivity +18%"], "b": ["Planned 10+ national events and B2B exhibitions, including BIG5 and Cityscape, with customer experience scores up 25%.", "Directed booth design, production and installation, from space booking to on-site execution.", "Organized the CSR day at 57357 Children's Cancer Hospital and the Group's annual iftar at Royal Maxim Kempinski.", "Allocated a $500K yearly budget across paid media, influencers and activations. Mentored junior marketers."]}, {"d": "Feb 2020 to May 2021", "s": "Cairo, Egypt", "r": "Project Manager", "c": "Aman Group", "k": ["Projects up to EGP 50M", "95% on time and on budget", "10-member teams"], "b": ["Managed stakeholders across government, contractors and suppliers, with 85%+ satisfaction.", "Completed milestones 10% ahead of schedule and cut delays by 20% through risk management.", "Saved 5% in costs and improved procurement efficiency by 7%.", "Built brand identities for 3 major projects and ran installation and identity design for the Aman retail outlets launch."]}, {"d": "Jun 2017 to Feb 2020", "s": "Cairo, Egypt", "r": "Marketing Specialist", "c": "Tervina Egypt Group (Aman Group)", "k": ["SAHARY", "ICE", "BIG5", "WaterX"], "b": ["Ran full booth setup for national exhibitions: space booking, design, printing, installation and photography.", "Coordinated with organizers, contractors and design teams, and created marketing content aligned with brand strategy.", "Coordinated daily and annual marketing activities across multiple subsidiaries."]}, {"d": "May 2015 to Apr 2017", "s": "Cairo, Egypt", "r": "Sales Agent", "c": "NETONE International", "k": [], "b": ["Handled customer inquiries and complaints, and met and exceeded sales goals through prospecting and closing.", "Built customer relationships through product consultations and upselling."]}],SK=[["Marketing strategy and planning", ["Marketing Strategy", "Integrated Marketing Communications", "B2B Marketing", "Go-to-Market Strategy", "Campaign Planning", "Brand Positioning"]], ["Brand and campaign management", ["Brand Management", "Brand Activation", "Product Launches", "Digital Campaigns", "Influencer Marketing", "Content Strategy"]], ["Commercial and performance", ["Marketing Budget Management", "Campaign Analytics", "Performance Reporting", "ROI Analysis", "Lead Generation", "Market and Competitor Analysis"]], ["Project and team leadership", ["Cross-functional Team Leadership", "Project Management", "Stakeholder Management", "Vendor Coordination", "Negotiation", "Cost Optimization"]], ["Tools and platforms", ["Meta Business Suite", "CRM Software", "Canva", "Trello", "Microsoft Office"]], ["Languages", ["Arabic (Native)", "English (Very Good)"]]],CE=[["Business and Marketing Strategies Specialization", "University of London", "https://coursera.org/share/6073d0ac20cf0fe27dcc0e39688f2be4"], ["Google Digital Marketing & E-commerce", "Google Career Certificates", "https://coursera.org/share/34476862b5f6c7216a9b83c67d00735f"], ["Brand Management: Aligning Business, Brand & Behavior", "University of London", "https://coursera.org/share/2216a8dc32cdefd8913ebb7cc895de95"], ["Foundations of Project Management", "Google Career Certificates", "https://coursera.org/share/2c9991951760f3811e20010d3fdc501d"], ["Agile Project Management", "Google Career Certificates", "https://coursera.org/share/6f36a45cdf31bebdd4a16e9fb7e17974"], ["Time Management for Professional Productivity", "UCI, University of California, Irvine", "https://coursera.org/share/f4f5123a19f80b18f329050a18cc0ce1"], ["Marketing with TikTok", "APTLY Organization", "https://coursera.org/share/3b37cd9f21bb1a91e1f446785470e1bf"], ["Storytelling and Influencing: Communicate with Impact", "Macquarie University", "https://coursera.org/share/2ae2ff502f34a164a0b17e59d63ceac3"], ["Fundamentals of Social Media Advertising", "Meta", "https://coursera.org/share/d18a5d12f7ef250f8473c2c423db0cce"]];
+$('#xgrid').innerHTML=JOBS.map(function(j){return '<article class="job rv"><div class="when">'+j.d+'<small>'+j.s+'</small></div><div><h4>'+j.r+'</h4><div class="co">'+j.c+'</div>'+(j.k.length?'<div class="kp">'+j.k.map(function(k){return '<span>'+k+'</span>'}).join('')+'</div>':'')+'<ul>'+j.b.map(function(b){return '<li>'+b+'</li>'}).join('')+'</ul></div></article>'}).join('');
+$('#skl').innerHTML=SK.map(function(g,i){return '<div class="sk rv"><span class="n">'+String(i+1).padStart(2,'0')+'</span><h3>'+g[0]+'</h3><div class="t">'+g[1].map(function(t){return '<span>'+t+'</span>'}).join('')+'</div></div>'}).join('');
+$('#certl').innerHTML=CE.map(function(c,i){return '<a class="cc" href="'+c[2]+'" target="_blank" rel="noopener"><div class="top"><span>Certificate</span><span class="idx">'+String(i+1).padStart(2,'0')+'</span></div><div class="ph"><img src="certs/c'+(i+1)+'.jpg" alt="Certificate: '+c[0]+'" loading="lazy"></div><div><h3>'+c[0]+'</h3><div class="by">'+c[1]+' ↗</div></div></a>'}).join('');
 var b=D.brands.map(function(n){return '<span>'+n+'</span>'}).join('');$('#brands').innerHTML=b+b;
 /* word-by-word statement */
 var say=$('#say');var words=say.textContent.split(' ');
@@ -334,4 +387,3 @@ mag.addEventListener('pointerleave',function(){mag.style.transform=''});
 </script>
 </body>
 </html>
-<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="cf03812c-3aba-4e35-b5f0-9f208210dd57" data-app-host="app.netlify.com" data-account-tier="free"></script>
