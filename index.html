@@ -291,7 +291,7 @@ a{color:inherit;text-decoration:none}
 @media(min-width:1000px){#skills .skl{grid-template-columns:1fr 1fr;max-width:none;column-gap:clamp(56px,8vw,160px);row-gap:28px}}
 
 /* certs pinned carousel (desktop) */
-@media(min-width:761px){#certs .kick{font-size:clamp(36px,4.6vw,76px)!important;margin-bottom:4px!important}.cpw{position:relative}.cpin{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.2vh,28px)}
+@media(min-width:761px){#certs .cpin>.pad{padding-top:78px}#certs .kick{line-height:1!important;margin-bottom:14px!important}#certs .hint{margin:0!important;position:relative;z-index:1}font-size:clamp(36px,4.6vw,76px)!important;margin-bottom:4px!important}.cpw{position:relative}.cpin{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.2vh,28px)}
 #certs .cstrip{overflow:visible;scroll-snap-type:none;margin:0;padding:4px var(--pad);width:max-content;will-change:transform}
 #certs>.cpw .kick{margin-bottom:8px!important}}
 @media(max-width:760px){.certsec .cpin>.pad{padding-left:var(--pad);padding-right:var(--pad)}.certsec .cpin>.cstrip{padding:4px var(--pad) 28px;margin:0}}
