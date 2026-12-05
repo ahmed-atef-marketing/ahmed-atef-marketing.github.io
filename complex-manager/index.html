@@ -91,6 +91,13 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px
 .qcard .qn{font-weight:800;font-size:20px;margin-bottom:8px;color:var(--ink)}
 .qcard svg{width:230px;height:230px;max-width:100%}
 .qcard .qu{font-size:11px;color:var(--mut);word-break:break-all;direction:ltr;margin-top:8px}
+/* ---- phone fit: nothing runs off the screen ---- */
+html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+@media (max-width:560px){
+.chips{flex-wrap:wrap;overflow-x:visible;overflow-y:visible}
+.chips>*{flex:0 0 auto}
+}
 </style>
 </head>
 <body>
