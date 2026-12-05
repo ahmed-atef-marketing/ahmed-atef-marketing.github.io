@@ -2477,7 +2477,7 @@ function seed(){
 function pitchPrice(start,hrs,cfg=S.cfg){let t=0;for(let h=start;h<start+hrs;h++)t+=h<cfg.morningEnd?cfg.pitchMorning:cfg.pitchEvening;return t}
 function load(){try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null}
   if(!S||!S.bookings){seed();defaultCafe();save()}else if(!S.cafeItems){defaultCafe();save()}
-  S.tables=S.tables||defaultTables();S.cafeOrders=S.cafeOrders||[]}
+  S.tables=S.tables||defaultTables();S.cafeOrders=S.cafeOrders||[];save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 /* ============ دوال مساعدة للبيانات ============ */
@@ -2865,19 +2865,30 @@ function tabletItems(){const t=tableByToken(location.hash.slice(8));const c=t?('
 function renderTablet(){
   const t=tabletItems();
   $('#modeSeg').style.display='none';$('#nav').style.display='none';
-  $('#ttl').textContent='كافيه · تابلت الترابيزة';
+  $('#ttl').textContent='كافيه · طلب من الترابيزة';
   const app=$('#app');
   if(!t){$('#roleBox').textContent='';app.innerHTML='<div class="card"><h2>الرابط مش صالح</h2><div class="note">الرابط ده اتجدد أو الترابيزة اتشالت من النظام. كلّم الكاشير يبعتلك رابط جديد.</div></div>';return}
   $('#roleBox').textContent='ترابيزة '+t.label;
   const es=Object.entries(tcart).filter(([i,q])=>S.cafeItems.some(x=>x.id===i));
   const tot=es.reduce((a,[i,q])=>a+(S.cafeItems.find(x=>x.id===i)||{price:0}).price*q,0);
   const on=navigator.onLine;
+  const sent=tabletSentState(t);
+  if(sent){
+    app.innerHTML=`<div class="card"><h2><span>✅ تم حفظ طلبك</span><span class="tag ok">ترابيزة ${esc(t.label)}</span></h2>
+      <div class="msg ok" style="display:block">جاري تحضير طلبك · من 10 لـ 15 دقيقة</div>
+      ${(sent.lines||[]).map(l=>`<div class="li"><div>${esc(l.name)}<small>${l.price} ج × ${l.qty}</small></div><b>${money(l.price*l.qty)}</b></div>`).join('')}
+      <div class="sum big"><span>حسابك</span><span>${money(sent.total)}</span></div>
+      <div class="note">الدفع عند الكاشير.</div>
+      <button class="btn sec" id="tnew" style="width:100%;margin-top:10px">طلب جديد</button></div>`;
+    $('#tnew').onclick=()=>{try{localStorage.removeItem('bf_tsent_'+t.token)}catch(e){};renderTablet()};
+    return;
+  }
   app.innerHTML=`<div class="card"><h2><span>🪑 ترابيزة ${esc(t.label)}</span><span class="tag ${on?'ok':'unp'}">${on?'متصل':'مفيش اتصال'}</span></h2>
     ${on?'':'<div class="msg err" style="display:block">النت واقف. الطلب هيتحفظ على التابلت وهيتشحن للكاشير أول ما يرجع.</div>'}
-    <div class="cafegrid">${S.cafeItems.map(it=>{const st=it.stockId?stockOf(it.stockId):null;const out=st&&st.qty<it.per;return `<button data-ti="${it.id}" style="${out?'opacity:.45':''}">${esc(it.name)}<b>${it.price} ج</b>${tcart[it.id]?`<small style="display:block;color:#0f766e;font-weight:700">× ${tcart[it.id]}</small>`:''}</button>`}).join('')||'<div class="empty">المنيو فاضي</div>'}</div></div>
-    <div class="card"><h2><span>الطلب</span><span>${money(tot)}</span></h2>
+    <div class="cafegrid">${S.cafeItems.map(it=>{const st=it.stockId?stockOf(it.stockId):null;const out=st&&st.qty<it.per;return `<button data-ti="${it.id}" ${out?'disabled':''} style="${out?'opacity:.45':''}">${esc(it.name)}<b>${it.price} ج</b><small style="color:${out?'#dc2626':'#16a34a'}">${out?'مش متاح':'متاح'}</small>${tcart[it.id]?`<small style="display:block;color:#0f766e;font-weight:700">× ${tcart[it.id]}</small>`:''}</button>`}).join('')||'<div class="empty">المنيو فاضي</div>'}</div></div>
+    <div class="card"><h2><span>حسابك</span><span>${money(tot)}</span></h2>
       ${es.map(([i,q])=>{const it=S.cafeItems.find(x=>x.id===i);return `<div class="li"><div>${esc(it.name)}<small>${it.price} ج × ${q}</small></div><div style="display:flex;gap:6px;align-items:center"><button class="btn sec sm" data-tm="${i}">−</button><b>${q}</b><button class="btn sec sm" data-tp="${i}">＋</button></div></div>`}).join('')||'<div class="note">اختار من المنيو فوق.</div>'}
-      <button class="btn" id="tsend" style="width:100%;margin-top:12px;${tot?'':'opacity:.5'}">أرسل الطلب للكاشير</button>
+      <button class="btn" id="tsend" style="width:100%;margin-top:12px;${tot?'':'opacity:.5'}">حفظ الطلب</button>
       ${tot?'<button class="btn sec sm" id="tclear" style="margin-top:8px">مسح</button>':''}
     </div>`;
   document.querySelectorAll('[data-ti]').forEach(b=>b.onclick=()=>{tcart[b.dataset.ti]=(tcart[b.dataset.ti]||0)+1;tabletSaveCart(t);renderTablet()});
@@ -2885,6 +2896,11 @@ function renderTablet(){
   document.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{const k=b.dataset.tm;tcart[k]=(tcart[k]||0)-1;if(tcart[k]<1)delete tcart[k];tabletSaveCart(t);renderTablet()});
   if($('#tclear'))$('#tclear').onclick=()=>{tcart={};tabletSaveCart(t);renderTablet()};
   $('#tsend').onclick=()=>tabletSend(t);
+}
+function tabletSentState(t){
+  try{const s=JSON.parse(localStorage.getItem('bf_tsent_'+t.token)||'null');
+    if(s&&Date.now()-s.at<20*60*1000)return s}catch(e){}
+  return null;
 }
 function tabletSaveCart(t){try{localStorage.setItem('bf_tcart_'+t.token,JSON.stringify(tcart))}catch(e){}}
 function tabletSend(t){
@@ -2901,8 +2917,9 @@ function tabletSend(t){
   }
   if(!S.cafeOrders.some(x=>x.id===o.id))S.cafeOrders.push(o);
   save();
+  try{localStorage.setItem('bf_tsent_'+t.token,JSON.stringify({at:Date.now(),total,lines:items.map(it=>({name:it.name,price:it.price,qty:it.qty}))}))}catch(e){}
   tcart={};tabletSaveCart(t);
-  toast('تم إرسال الطلب للكاشير ✔');renderTablet();
+  renderTablet();
 }
 /* ---- المدفوعات ---- */
 let payFilter='due';
@@ -3081,7 +3098,7 @@ window.addEventListener('storage',e=>{
   const before=(window.__openOrders||0);const now=openOrders().length;
   window.__openOrders=now;
   render();
-  if(now>before&&tab==='cafe')toast('طلب جديد من الترابيزات ('+now+')');
+  if(now>before&&tab==='cafe'){const last=openOrders().slice(-1)[0];toast('🔔 طلب جديد · ترابيزة '+(last?last.table:'')+' · '+(last?money(last.total):''))}
 });
 window.addEventListener('online',()=>{flushOutbox();if(location.hash.indexOf('#tablet=')===0)renderTablet();else render()});
 window.addEventListener('offline',()=>{if(location.hash.indexOf('#tablet=')===0)renderTablet()});
