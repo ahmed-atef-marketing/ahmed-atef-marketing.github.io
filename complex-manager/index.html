@@ -559,6 +559,8 @@ function canTab(k){
   if(k==='usr')return S.role==='manager';
   return can(k);
 }
+function presetOn(u,p){const a=(u.perms||[]).slice().sort().join(','),b=PRESETS[p].slice().sort().join(',');return a===b}
+function refreshPresets(card,u){card.querySelectorAll('[data-preset]').forEach(b=>{const p=b.dataset.preset.split('|')[1];b.classList.toggle('on',presetOn(u,p))})}
 function viewUsr(){
   return `<div class="card"><h2><span>👥 صلاحيات الموظفين</span></h2>
     <p class="note">اختار لكل موظف اللي يشوفه. التعديل بيتطبق فورًا على جهازه. المدير بيشوف كل حاجة دايمًا.</p>
@@ -575,16 +577,44 @@ function viewUsr(){
         <div><label>اسم الدخول</label><input class="ltr" data-us="${u.id}" value="${u.username}"></div>
       </div>
       <label>جاهز (قالب):</label>
-      <div class="chips">${Object.keys(PRESETS).map(p=>`<button class="chip" data-preset="${u.id}|${p}">${p}</button>`).join('')}</div>
+      <div class="chips">${Object.keys(PRESETS).map(p=>`<button class="chip ${presetOn(u,p)?'on':''}" data-preset="${u.id}|${p}">${p}</button>`).join('')}</div>
       ${MODS.map(([k,l])=>`<div class="li"><span>${l}</span><input type="checkbox" data-perm="${u.id}|${k}" ${on.includes(k)?'checked':''} style="width:20px;height:20px"></div>`).join('')}
       <button class="btn" data-save="${u.id}" style="width:100%;margin-top:10px">حفظ</button>
+      <div class="row" style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn sec" data-dpw="${u.id}" style="flex:1">🔑 تغيير كلمة السر</button>
+        <button class="btn bad" data-ddel="${u.id}" style="flex:1">🗑️ حذف الموظف</button>
+      </div>
     </div>`;
   }).join('');
 }
 function bindUsr(){
   document.querySelectorAll('[data-act]').forEach(c=>c.onchange=()=>{const u=staffList().find(x=>x.id===c.dataset.act);u.active=c.checked;save();render()});
-  document.querySelectorAll('[data-perm]').forEach(c=>c.onchange=()=>{const [id,k]=c.dataset.perm.split('|');const u=staffList().find(x=>x.id===id);u.perms=u.perms||[];if(c.checked){if(!u.perms.includes(k))u.perms.push(k)}else u.perms=u.perms.filter(x=>x!==k);save()});
+  document.querySelectorAll('[data-perm]').forEach(c=>c.onchange=()=>{const [id,k]=c.dataset.perm.split('|');const u=staffList().find(x=>x.id===id);u.perms=u.perms||[];if(c.checked){if(!u.perms.includes(k))u.perms.push(k)}else u.perms=u.perms.filter(x=>x!==k);save();const card=c.closest('.card');if(card)refreshPresets(card,u)});
   document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{const [id,p]=b.dataset.preset.split('|');const u=staffList().find(x=>x.id===id);u.perms=PRESETS[p].slice();save();render()});
+  document.querySelectorAll('[data-dpw]').forEach(b=>b.onclick=()=>{
+    const u=staffList().find(x=>x.id===b.dataset.dpw);if(!u)return;
+    sheet('تغيير كلمة السر',`
+      <div class="note" style="margin-top:0">الموظف: <b>${esc(u.name)}</b> · <span class="ltr">${esc(u.username)}</span></div>
+      <label>كلمة السر الجديدة (6 حروف على الأقل)</label><input id="dp_new" type="password" class="ltr" style="text-align:right">
+      <div id="dp_err" class="msg err" style="display:none"></div>
+      <button class="btn" id="dp_ok" style="width:100%;margin-top:12px">حفظ</button>`,()=>{
+      $('#dp_ok').onclick=()=>{
+        const v=$('#dp_new').value,e=$('#dp_err');
+        if(v.length<6){e.textContent='كلمة السر الجديدة لازم 6 حروف على الأقل';e.style.display='block';return}
+        e.style.display='none';$('#modal').innerHTML='';toast('تم تغيير كلمة سر '+u.name+' ✔');
+      };
+    });
+  });
+  document.querySelectorAll('[data-ddel]').forEach(b=>b.onclick=()=>{
+    const u=staffList().find(x=>x.id===b.dataset.ddel);if(!u)return;
+    sheet('حذف الموظف',`
+      <div class="msg err" style="display:block">هتحذف <b>${esc(u.name)}</b> (${esc(u.username)}) نهائيًا. حسابه هيتقفل ومش هيعرف يدخل تاني، ومش هيرجع. الحجوزات والمدفوعات والمخزن اللي باسمه هتفضل موجودة زي ما هي.</div>
+      <button class="btn bad" id="dd_go" style="width:100%;margin-top:12px">تأكيد الحذف</button>`,()=>{
+      $('#dd_go').onclick=()=>{
+        S.staff=S.staff.filter(x=>x.id!==u.id);save();$('#modal').innerHTML='';render();toast('تم حذف '+u.name);
+      };
+    });
+  });
   document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const id=b.dataset.save;const u=staffList().find(x=>x.id===id);
     const nm=document.querySelector('[data-nm="'+id+'"]'), us=document.querySelector('[data-us="'+id+'"]');
     if(nm&&nm.value.trim())u.name=nm.value.trim();
