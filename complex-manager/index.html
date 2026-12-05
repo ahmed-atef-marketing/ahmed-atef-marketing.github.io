@@ -2773,8 +2773,8 @@ function bindCafe(){
 }
 
 /* ---- ترابيزات الكافيه + تابلت الترابيزة ---- */
-function defaultTables(){return Array.from({length:10},(_,i)=>({id:'t'+(i+1),label:String(i+1),active:true,token:'tk'+Math.random().toString(36).slice(2,8)}))}
-function tableByToken(tk){return (S.tables||[]).find(t=>t.token===tk)}
+function defaultTables(){return Array.from({length:10},(_,i)=>({id:'t'+(i+1),label:String(i+1),active:true,token:'tk'+'t'+(i+1)}))}
+function tableByToken(tk){const t=(S.tables||[]).find(x=>x.token===tk);if(t)return t;if(tk&&tk.indexOf('tk')===0){const byId=(S.tables||[]).find(x=>x.id===tk.slice(2));if(byId)return byId}return null}
 function openOrders(){return (S.cafeOrders||[]).filter(o=>o.status==='new')}
 function ordersOfTable(id){return openOrders().filter(o=>o.table_id===id)}
 function tabletUrl(t){return location.origin+location.pathname+'#tablet='+t.token}
@@ -2890,6 +2890,7 @@ function renderTablet(){
       ${es.map(([i,q])=>{const it=S.cafeItems.find(x=>x.id===i);return `<div class="li"><div>${esc(it.name)}<small>${it.price} ج × ${q}</small></div><div style="display:flex;gap:6px;align-items:center"><button class="btn sec sm" data-tm="${i}">−</button><b>${q}</b><button class="btn sec sm" data-tp="${i}">＋</button></div></div>`}).join('')||'<div class="note">اختار من المنيو فوق.</div>'}
       <button class="btn" id="tsend" style="width:100%;margin-top:12px;${tot?'':'opacity:.5'}">حفظ الطلب</button>
       ${tot?'<button class="btn sec sm" id="tclear" style="margin-top:8px">مسح</button>':''}
+      <div class="note" style="margin-top:10px">نسخة معاينة: الطلب بيتسجل على نفس الجهاز اللي فاتح الصفحة.</div>
     </div>`;
   document.querySelectorAll('[data-ti]').forEach(b=>b.onclick=()=>{tcart[b.dataset.ti]=(tcart[b.dataset.ti]||0)+1;tabletSaveCart(t);renderTablet()});
   document.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{tcart[b.dataset.tp]=(tcart[b.dataset.tp]||0)+1;tabletSaveCart(t);renderTablet()});
