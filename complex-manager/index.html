@@ -2774,10 +2774,19 @@ function bindCafe(){
 
 /* ---- ترابيزات الكافيه + تابلت الترابيزة ---- */
 function defaultTables(){return Array.from({length:10},(_,i)=>({id:'t'+(i+1),label:String(i+1),active:true,token:'tk'+'t'+(i+1)}))}
-function tableByToken(tk){const t=(S.tables||[]).find(x=>x.token===tk);if(t)return t;if(tk&&tk.indexOf('tk')===0){const byId=(S.tables||[]).find(x=>x.id===tk.slice(2));if(byId)return byId}return null}
+function tableFromHash(){
+  const raw=(location.hash.indexOf('#tablet=')===0?location.hash.slice(8):'')||'';
+  const parts=raw.split('&');
+  const id=parts[0];
+  const k=(parts[1]||'').replace(/^k=/,'');
+  const t=(S.tables||[]).find(x=>x.id===id);
+  if(!t)return null;
+  if(t.rev&&k!==t.rev)return null;
+  return t;
+}
 function openOrders(){return (S.cafeOrders||[]).filter(o=>o.status==='new')}
 function ordersOfTable(id){return openOrders().filter(o=>o.table_id===id)}
-function tabletUrl(t){return location.origin+location.pathname+'#tablet='+t.token}
+function tabletUrl(t){return location.origin+location.pathname+'#tablet='+t.id+(t.rev?('&k='+t.rev):'')}
 function flushOutbox(){
   let q=[];try{q=JSON.parse(localStorage.getItem('bf_outbox')||'[]')}catch(e){q=[]}
   if(!q.length)return;
@@ -2831,7 +2840,7 @@ function bindTables(){
   document.querySelectorAll('[data-tnew]').forEach(b=>b.onclick=()=>{
     const t=S.tables.find(x=>x.id===b.dataset.tnew);if(!t)return;
     sheet('تجديد رابط ترابيزة '+t.label,`<div class="msg err" style="display:block">الرابط القديم هيتوقف حالًا، والتابلت اللي عليه هيفصل. تعمل كده لو التابلت ضاع.</div><button class="btn bad" id="tn_ok" style="width:100%;margin-top:12px">تجديد</button>`,()=>{
-      $('#tn_ok').onclick=()=>{t.token='tk'+Math.random().toString(36).slice(2,8);save();$('#modal').innerHTML='';render();toast('تم تجديد الرابط')};
+      $('#tn_ok').onclick=()=>{t.rev='k'+Math.random().toString(36).slice(2,8);save();$('#modal').innerHTML='';render();toast('تم تجديد الرابط')};
     });
   });
   document.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{
@@ -2861,7 +2870,7 @@ function bindTableOrders(){
   });
 }
 let tcart={};
-function tabletItems(){const t=tableByToken(location.hash.slice(8));const c=t?('bf_tcart_'+t.token):null;if(c){try{tcart=JSON.parse(localStorage.getItem(c)||'{}')}catch(e){tcart={}}}return t}
+function tabletItems(){const t=tableFromHash();const c=t?('bf_tcart_'+t.id):null;if(c){try{tcart=JSON.parse(localStorage.getItem(c)||'{}')}catch(e){tcart={}}}return t}
 function renderTablet(){
   const t=tabletItems();
   $('#modeSeg').style.display='none';$('#nav').style.display='none';
@@ -2880,7 +2889,7 @@ function renderTablet(){
       <div class="sum big"><span>حسابك</span><span>${money(sent.total)}</span></div>
       <div class="note">الدفع عند الكاشير.</div>
       <button class="btn sec" id="tnew" style="width:100%;margin-top:10px">طلب جديد</button></div>`;
-    $('#tnew').onclick=()=>{try{localStorage.removeItem('bf_tsent_'+t.token)}catch(e){};renderTablet()};
+    $('#tnew').onclick=()=>{try{localStorage.removeItem('bf_tsent_'+t.id)}catch(e){};renderTablet()};
     return;
   }
   app.innerHTML=`<div class="card"><h2><span>🪑 ترابيزة ${esc(t.label)}</span><span class="tag ${on?'ok':'unp'}">${on?'متصل':'مفيش اتصال'}</span></h2>
@@ -2899,11 +2908,11 @@ function renderTablet(){
   $('#tsend').onclick=()=>tabletSend(t);
 }
 function tabletSentState(t){
-  try{const s=JSON.parse(localStorage.getItem('bf_tsent_'+t.token)||'null');
+  try{const s=JSON.parse(localStorage.getItem('bf_tsent_'+t.id)||'null');
     if(s&&Date.now()-s.at<20*60*1000)return s}catch(e){}
   return null;
 }
-function tabletSaveCart(t){try{localStorage.setItem('bf_tcart_'+t.token,JSON.stringify(tcart))}catch(e){}}
+function tabletSaveCart(t){try{localStorage.setItem('bf_tcart_'+t.id,JSON.stringify(tcart))}catch(e){}}
 function tabletSend(t){
   const es=Object.entries(tcart).filter(([i,q])=>S.cafeItems.some(x=>x.id===i)&&q>0);
   if(!es.length)return;
@@ -2918,7 +2927,7 @@ function tabletSend(t){
   }
   if(!S.cafeOrders.some(x=>x.id===o.id))S.cafeOrders.push(o);
   save();
-  try{localStorage.setItem('bf_tsent_'+t.token,JSON.stringify({at:Date.now(),total,lines:items.map(it=>({name:it.name,price:it.price,qty:it.qty}))}))}catch(e){}
+  try{localStorage.setItem('bf_tsent_'+t.id,JSON.stringify({at:Date.now(),total,lines:items.map(it=>({name:it.name,price:it.price,qty:it.qty}))}))}catch(e){}
   tcart={};tabletSaveCart(t);
   renderTablet();
 }
