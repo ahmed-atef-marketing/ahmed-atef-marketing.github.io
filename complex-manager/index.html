@@ -2459,7 +2459,7 @@ var qrcode = function() {
 const KEY='complex_manager_preview_v4';
 const UNITS={pitch:{n:'ملعب الكرة السباعي',s:'الملعب',ic:'⚽',c:'#16a34a'},pool:{n:'حمام السباحة',s:'حمام السباحة',ic:'🏊',c:'#0284c7'},hall:{n:'قاعة الأفراح',s:'القاعة',ic:'💍',c:'#9333ea'},cafe:{n:'الكافيه',s:'الكافيه',ic:'☕',c:'#d97706'}};
 const DEF_CFG={pitchOpen:9,pitchClose:24,morningEnd:17,pitchMorning:250,pitchEvening:400,
- poolOpen:10,poolClose:22,poolCap:50,poolAdult:80,poolChild:50,printPaper:'80',
+ poolOpen:10,poolClose:22,poolCap:50,poolAdult:26.67,poolChild:16.67,poolHallBlocks:true,printPaper:'80',
  hallFull:18000,hallAM:8000,hallPM:11000,depositPct:30};
 const HALL_PARTS={full:'يوم كامل',am:'نصف يوم صباحي (10ص - 4م)',pm:'نصف يوم مسائي (6م - 12م)'};
 const METHODS={cash:'كاش',instapay:'إنستا باي'};
@@ -2470,6 +2470,7 @@ const todayStr=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo
 const addDays=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const fmtDate=d=>new Date(d+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 const money=n=>Math.round(n).toLocaleString('en-US')+' ج';
+const money2=n=>(Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2})+' ج';
 const hr=h=>{h=h%24;const s=h>=12?'م':'ص';const x=h%12===0?12:h%12;return x+' '+s};
 const range=(a,b)=>Array.from({length:b-a},(_,i)=>a+i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2503,7 +2504,7 @@ function seed(){
       for(let k=0;k<nb;k++){
         const ad=1+Math.floor(rnd()*4),ch=Math.floor(rnd()*3);
         const b={id:'b'+S.seq++,unit:'pool',date,start:h,hrs:1,adult:ad,child:ch,name:'دخول '+pick(names).split(' ')[0],phone:'',status:'active',note:''};
-        b.total=b.hrs*(ad*cfg.poolAdult+ch*cfg.poolChild);S.bookings.push(b);
+        b.total=Math.round(b.hrs*(ad*cfg.poolAdult+ch*cfg.poolChild));S.bookings.push(b);
         pays(b,b.total,rnd()<.7?'cash':'instapay',d<=0?date:T);
       }
     }
@@ -2539,7 +2540,9 @@ const dayB=(date,unit)=>active().filter(b=>b.date===date&&b.unit===unit);
 function pitchAt(date,h){return dayB(date,'pitch').find(b=>h>=b.start&&h<b.start+b.hrs)}
 function poolAt(date,h,ignore){return dayB(date,'pool').filter(b=>b.id!==ignore&&h>=b.start&&h<b.start+(b.hrs||1))}
 function poolUsed(date,h,ignore){return poolAt(date,h,ignore).reduce((a,b)=>a+(b.adult||0)+(b.child||0),0)}
-const poolLeft=(date,h,ignore)=>Math.max(0,S.cfg.poolCap-poolUsed(date,h,ignore));
+const poolLeft=(date,h,ignore)=>poolBlock(date,h)?0:Math.max(0,S.cfg.poolCap-poolUsed(date,h,ignore));
+function hallCovers(part,h){return part==='full'?(h>=10&&h<22):part==='am'?(h>=10&&h<16):part==='pm'?(h>=18&&h<22):false}
+function poolBlock(date,h){if(S.cfg.poolHallBlocks===false)return null;return dayB(date,'hall').find(b=>(b.hall||'out')==='pool'&&hallCovers(b.part,h))}
 function hallAt(date,part,hall,ignore){return dayB(date,'hall').find(b=>b.id!==ignore&&(!hall||(b.hall||'out')===hall)&&(b.part==='full'||part==='full'||b.part===part))}
 const pitchIsMorning=h=>h<S.cfg.morningEnd;
 
@@ -2593,12 +2596,13 @@ function viewCal(){
   }
   if(calUnit==='all'||calUnit==='pool'){
     const cap=S.cfg.poolCap;
-    h+=`<div class="card"><h2><span>🏊 حمام السباحة (بالساعة)</span><span class="note">بالغ ${S.cfg.poolAdult} · طفل ${S.cfg.poolChild}</span></h2>`;
+    h+=`<div class="card"><h2><span>🏊 حمام السباحة (بالساعة)</span><span class="note">الساعة: بالغ ${money2(S.cfg.poolAdult)} · طفل ${money2(S.cfg.poolChild)}</span></h2>`;
     for(let x=S.cfg.poolOpen;x<S.cfg.poolClose;x++){
       const u=poolUsed(date,x),left=cap-u,pct=Math.min(100,u/cap*100);
       const cls=left<=0?'full':(u>0?'busy':'free');
       const sub=left<=0?'مفيش تذاكر متاحة في الساعة دي':(u>0?`${poolAt(date,x).length} حجز · متاح ${left} تذكرة`:`بالغ ${S.cfg.poolAdult} ج · طفل ${S.cfg.poolChild} ج — للساعة`);
-      h+=`<button class="slot pool ${cls}" data-new="pool" data-h="${x}"><span class="t">${hr(x)}</span><span class="b">${left<=0?'مكتمل · '+u+' / '+cap:(u>0?u+' / '+cap+' فرد':'متاح · '+cap+' تذكرة')}<small>${sub}</small>${u>0?'<div class="bar"><i style="width:'+pct+'%;background:'+(left<=0?'var(--bad)':pct>75?'var(--cafe)':'var(--pool)')+'"></i></div>':''}</span>${left<=0?'':'<span>＋</span>'}</button>`;
+      if(poolBlock(date,x))h+=`<div class="slot pool busy" style="cursor:default"><span class="t">${hr(x)}</span><span class="b">مقفول · قاعة حمام السباحة محجوزة<small>تذاكر الدخول متوقفة في الساعة دي</small></span>🔒</div>`;
+      else h+=`<button class="slot pool ${cls}" data-new="pool" data-h="${x}"><span class="t">${hr(x)}</span><span class="b">${left<=0?'مكتمل · '+u+' / '+cap:(u>0?u+' / '+cap+' فرد':'متاح · '+cap+' تذكرة')}<small>${sub}</small>${u>0?'<div class="bar"><i style="width:'+pct+'%;background:'+(left<=0?'var(--bad)':pct>75?'var(--cafe)':'var(--pool)')+'"></i></div>':''}</span>${left<=0?'':'<span>＋</span>'}</button>`;
     }
     h+=`<div class="note">🎓 أكاديمية السباحة الصيفية: هتتضاف هنا لاحقًا (مدربين، مجموعات، حضور).</div></div>`;
   }
@@ -2663,8 +2667,8 @@ function openNew(unit,d,pre={}){
       const want=(+st.adult||0)+(+st.child||0);
       if(want<1)err='اكتب عدد التذاكر';
       else if(st.start+st.hrs>S.cfg.poolClose)err='الحجز بيعدّي مواعيد الإغلاق ('+hr(S.cfg.poolClose)+')';
-      else for(let h=st.start;h<st.start+st.hrs;h++){const left=poolLeft(st.date,h);if(want>left){err='الساعة '+hr(h)+' فيها '+left+' تذكرة بس (السعة '+S.cfg.poolCap+' فرد في الساعة)';break}}
-      total=st.hrs*want?st.hrs*((+st.adult||0)*S.cfg.poolAdult+(+st.child||0)*S.cfg.poolChild):0;
+      else for(let h=st.start;h<st.start+st.hrs;h++){const pb=poolBlock(st.date,h);if(pb){err='الساعة '+hr(h)+' مقفولة — قاعة حمام السباحة محجوزة ('+HALL_PARTS[pb.part].split(' (')[0]+')';break}const left=poolLeft(st.date,h);if(want>left){err='الساعة '+hr(h)+' فيها '+left+' تذكرة بس (السعة '+S.cfg.poolCap+' فرد في الساعة)';break}}
+      total=st.hrs*want?Math.round(st.hrs*((+st.adult||0)*S.cfg.poolAdult+(+st.child||0)*S.cfg.poolChild)):0;
     }else{
       const b=hallAt(st.date,st.part,st.hall);if(b)err=hallName(st.hall)+' محجوزة لـ '+b.name+' ('+HALL_PARTS[b.part].split(' (')[0]+')';
       total=st.part==='full'?S.cfg.hallFull:st.part==='am'?S.cfg.hallAM:S.cfg.hallPM;
@@ -2679,8 +2683,8 @@ function openNew(unit,d,pre={}){
     <div class="chips">${['pitch','pool','hall'].map(u=>`<button class="chip ${st.unit===u?'on':''}" data-su="${u}">${UNITS[u].ic} ${UNITS[u].s}</button>`).join('')}</div>
     <label>التاريخ</label><input type="date" id="f_date" value="${st.date}">`;
     if(st.unit==='pitch')f+=`<div class="grid2"><div><label>من الساعة</label><select id="f_start">${range(S.cfg.pitchOpen,S.cfg.pitchClose).map(h=>`<option value="${h}" ${h===st.start?'selected':''}>${hr(h)} ${pitchAt(st.date,h)?'(محجوز)':''}</option>`).join('')}</select></div><div><label>المدة</label><select id="f_hrs">${[1,2,3].map(h=>`<option value="${h}" ${h===st.hrs?'selected':''}>${h} ساعة</option>`).join('')}</select></div></div>`;
-    if(st.unit==='pool')f+=`<div class="grid2"><div><label>من الساعة</label><select id="f_start">${range(S.cfg.poolOpen,S.cfg.poolClose).map(h=>`<option value="${h}" ${h===st.start?'selected':''}>${hr(h)} (متاح ${poolLeft(st.date,h)})</option>`).join('')}</select></div><div><label>المدة</label><select id="f_hrs">${[1,2,3].map(h=>`<option value="${h}" ${h===st.hrs?'selected':''}>${h} ساعة</option>`).join('')}</select></div></div><div class="grid2"><div><label>بالغ (${S.cfg.poolAdult} ج)</label><input type="number" min="0" id="f_adult" value="${st.adult}" inputmode="numeric"></div><div><label>طفل (${S.cfg.poolChild} ج)</label><input type="number" min="0" id="f_child" value="${st.child}" inputmode="numeric"></div></div>`;
-    if(st.unit==='hall')f+=`<label>القاعة</label><select id="f_hall">${HALLS.map(([hid,hn])=>`<option value="${hid}" ${hid===st.hall?'selected':''}>${hn}</option>`).join('')}</select><label>الفترة</label><select id="f_part">${Object.entries(HALL_PARTS).map(([k,v])=>`<option value="${k}" ${k===st.part?'selected':''}>${v}</option>`).join('')}</select><div class="grid2"><div><label>نوع المناسبة</label><select id="f_event">${['حفل زفاف','خطوبة','عقد قران','عيد ميلاد','مؤتمر / اجتماع','أخرى'].map(v=>`<option ${v===st.event?'selected':''}>${v}</option>`).join('')}</select></div><div><label>عدد الحضور</label><input type="number" id="f_guests" value="${st.guests}" inputmode="numeric"></div></div>`;
+    if(st.unit==='pool')f+=`<div class="grid2"><div><label>من الساعة</label><select id="f_start">${range(S.cfg.poolOpen,S.cfg.poolClose).map(h=>`<option value="${h}" ${h===st.start?'selected':''}>${hr(h)} ${poolBlock(st.date,h)?'(مقفول)':'(متاح '+poolLeft(st.date,h)+')'}</option>`).join('')}</select></div><div><label>المدة</label><select id="f_hrs">${[1,2,3].map(h=>`<option value="${h}" ${h===st.hrs?'selected':''}>${h} ساعة</option>`).join('')}</select></div></div><div class="grid2"><div><label>بالغ (${money2(S.cfg.poolAdult)}/ساعة)</label><input type="number" min="0" id="f_adult" value="${st.adult}" inputmode="numeric"></div><div><label>طفل (${money2(S.cfg.poolChild)}/ساعة)</label><input type="number" min="0" id="f_child" value="${st.child}" inputmode="numeric"></div></div>`;
+    if(st.unit==='hall')f+=`<label>القاعة</label><select id="f_hall">${HALLS.map(([hid,hn])=>`<option value="${hid}" ${hid===st.hall?'selected':''}>${hn}</option>`).join('')}</select>${st.hall==='pool'?'<div class="note">تذاكر دخول حمام السباحة هتتوقف في ساعات الحجز دي، والملعب والكافيه زي ما هما.</div>':''}<label>الفترة</label><select id="f_part">${Object.entries(HALL_PARTS).map(([k,v])=>`<option value="${k}" ${k===st.part?'selected':''}>${v}</option>`).join('')}</select><div class="grid2"><div><label>نوع المناسبة</label><select id="f_event">${['حفل زفاف','خطوبة','عقد قران','عيد ميلاد','مؤتمر / اجتماع','أخرى'].map(v=>`<option ${v===st.event?'selected':''}>${v}</option>`).join('')}</select></div><div><label>عدد الحضور</label><input type="number" id="f_guests" value="${st.guests}" inputmode="numeric"></div></div>`;
     f+=`<label>${st.unit==='pool'?'اسم (اختياري)':'اسم العميل'}</label><input id="f_name" value="${esc(st.name)}" placeholder="الاسم"><label>رقم الموبايل ${st.unit==='pool'?'(اختياري)':''}</label><input id="f_phone" class="ltr" inputmode="tel" value="${esc(st.phone)}" placeholder="01xxxxxxxxx" style="text-align:right">`;
     f+=`<div style="margin-top:10px"><div class="sum"><span>الإجمالي</span><b>${money(total)}</b></div>
     <div class="grid2"><div><label>${st.unit==='hall'?'العربون المدفوع الآن':'المدفوع الآن'}</label><input type="number" id="f_paid" value="${st.paidNow}" inputmode="numeric"></div><div><label>طريقة الدفع</label><select id="f_method">${Object.entries(METHODS).map(([k,v])=>`<option value="${k}" ${k===st.method?'selected':''}>${v}</option>`).join('')}</select></div></div>
@@ -2830,7 +2834,7 @@ function ticketsHtml(b){
     <div class="tk-det">
       <div class="tk-kv"><span>التاريخ</span><b>${fmtDate(b.date)}</b></div>
       <div class="tk-kv"><span>الساعة</span><b>${hr(from)} - ${hr(to)}</b></div>
-      <div class="tk-kv"><span>السعر</span><b>${money(price*hrs)}</b></div>
+      <div class="tk-kv"><span>السعر</span><b>${money(Math.round(price*hrs))}</b></div>
     </div></div>
     <div class="tk-cut"></div>
     <div class="tk-ft"><span>رقم التذكرة <b class="ltr">${tixNo(b,i+1)}</b></span><span>تذكرة ${i+1} من ${n}</span></div>
@@ -3128,9 +3132,11 @@ function viewRep(){
   <div class="card"><h2>تفاصيل لكل وحدة</h2>${Object.entries(out).map(([u,x])=>`<div class="li"><div><b>${UNITS[u].ic} ${UNITS[u].n}</b><small>${x.count} ${u==='cafe'?'فاتورة':'حجز'} · قيمة الحجوزات ${money(x.booked)}</small></div><div style="text-align:left"><b>${money(x.rev)}</b><small>كاش ${money(x.cash)} · إنستا ${money(x.insta)}</small></div></div>`).join('')}</div>
   <div class="card"><h2>تصدير</h2><div class="grid2"><button class="btn sec" id="x1">⬇ الحجوزات CSV</button><button class="btn sec" id="x2">⬇ الدفعات CSV</button></div>
   <button class="btn sec full" id="x3" style="margin-top:8px">⬇ ملخص الوحدات CSV (${from} → ${T})</button></div>
-  <div class="card"><h2>الأسعار والإعدادات</h2><div class="grid2">${[['pitchMorning','الملعب صباحي (قبل 5م)'],['pitchEvening','الملعب مسائي'],['poolAdult','تذكرة حمام السباحة بالغ'],['poolChild','تذكرة حمام السباحة للأطفال'],['poolCap','سعة حمام السباحة لكل فترة'],['hallFull','القاعة يوم كامل'],['hallAM','القاعة صباحي'],['hallPM','القاعة مسائي'],['depositPct','نسبة العربون %']].map(([k,l])=>`<div><label>${l}</label><input type="number" data-cfg="${k}" value="${S.cfg[k]}" inputmode="numeric"></div>`).join('')}</div>
+  <div class="card"><h2>الأسعار والإعدادات</h2><div class="grid2">${[['pitchMorning','الملعب صباحي (قبل 5م)'],['pitchEvening','الملعب مسائي'],['poolAdult','سعر ساعة حمام السباحة — بالغ'],['poolChild','سعر ساعة حمام السباحة — طفل'],['poolCap','سعة حمام السباحة لكل فترة'],['hallFull','القاعة يوم كامل'],['hallAM','القاعة صباحي'],['hallPM','القاعة مسائي'],['depositPct','نسبة العربون %']].map(([k,l])=>`<div><label>${l}</label><input type="number" data-cfg="${k}" value="${S.cfg[k]}" inputmode="numeric"></div>`).join('')}</div>
   <div style="margin-top:12px"><label>مقاس الطباعة</label><select id="pp">${[['80','رول 80mm (كافيه وتذاكر)'],['58','رول 58mm'],['a4','ورق A4']].map(([v,l])=>`<option value="${v}" ${paperOf()===v?'selected':''}>${l}</option>`).join('')}</select>
-  <div class="note">بتتظبط مرة واحدة، وبعد كده كل إيصال وتذكرة بيطلع على المقاس ده من غير ما حد يختار.</div></div>
+  <div class="note">بتتظبط مرة واحدة، وبعد كده كل إيصال وتذكرة بيطلع على المقاس ده من غير ما حد يختار.</div>
+  <div style="margin-top:12px"><label>تذاكر حمام السباحة وقت حجز قاعة حمام السباحة</label><select id="phb"><option value="1" ${S.cfg.poolHallBlocks!==false?'selected':''}>تتوقف (القاعة بتبقى لوحدها)</option><option value="0" ${S.cfg.poolHallBlocks===false?'selected':''}>تستمر عادي</option></select>
+  <div class="note">سعر الساعة دلوقتي تلت سعر الفترة القديمة، فزيارة 3 ساعات بتتكلف نفس القديم. القاعتين بنفس الأسعار.</div></div></div>
   <div class="note">تغيير الأسعار بيأثر على الحجوزات الجديدة بس.</div>
   <button class="btn bad full" id="rs" style="margin-top:10px">إعادة ضبط البيانات التجريبية</button></div>`;
 }
@@ -3138,6 +3144,7 @@ function bindRep(){
   document.querySelectorAll('[data-r]').forEach(c=>c.onclick=()=>{repRange=+c.dataset.r;render()});
   document.querySelectorAll('[data-cfg]').forEach(i=>i.onchange=()=>{S.cfg[i.dataset.cfg]=+i.value||0;save();toast('تم الحفظ ✔')});
   const pp=$('#pp');if(pp)pp.onchange=()=>{S.cfg.printPaper=pp.value;save();applyPaper();toast('مقاس الطباعة اتظبط على '+paperLabel()+' ✔')};
+  const ph=$('#phb');if(ph)ph.onchange=()=>{S.cfg.poolHallBlocks=ph.value==='1';save();render();toast('تم الحفظ ✔')};
   $('#x1').onclick=()=>csv('bookings.csv',[['الرقم','الوحدة','التاريخ','التفاصيل','العميل','الموبايل','الحالة','الإجمالي','المدفوع','المتبقي'],...S.bookings.map(b=>[b.id,UNITS[b.unit].s,b.date,descB(b),b.name,b.phone,b.status==='active'?'نشط':'ملغي',b.total,paidOf(b),remOf(b)])]);
   $('#x2').onclick=()=>csv('payments.csv',[['الرقم','رقم الحجز','الوحدة','التاريخ','المبلغ','الطريقة'],...S.payments.map(p=>[p.id,p.bid,UNITS[p.unit].s,p.date,p.amount,METHODS[p.method]])]);
   $('#x3').onclick=()=>{const {out}=repData();csv('units-summary.csv',[['الوحدة','عدد الحجوزات','قيمة الحجوزات','التحصيل','كاش','إنستا باي','الإشغال %'],...Object.entries(out).map(([u,x])=>[UNITS[u].n,x.count,x.booked,x.rev,x.cash,x.insta,x.occ==null?'':Math.round(x.occ*100)])])};
@@ -3156,7 +3163,7 @@ function viewCust(){
   <div class="chips">${days.map(d=>`<button class="chip ${custDate===d?'on':''}" data-cd="${d}">${d===todayStr()?'النهارده':new Date(d+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'short',day:'numeric',timeZone:'UTC'})}</button>`).join('')}</div>
   <div class="card"><h2>${UNITS[custUnit].n} · ${fmtDate(custDate)}</h2>`;
   if(custUnit==='pitch'){h+='<div class="pills">'+range(S.cfg.pitchOpen,S.cfg.pitchClose).map(x=>{const b=pitchAt(custDate,x);return `<div class="pill ${b?'no':''}">${hr(x)}<small>${b?'محجوز':money(pitchIsMorning(x)?S.cfg.pitchMorning:S.cfg.pitchEvening)}</small></div>`}).join('')+'</div><div class="note">سعر الساعة: صباحي (لحد 5م) '+money(S.cfg.pitchMorning)+' · مسائي '+money(S.cfg.pitchEvening)+'</div>'}
-  if(custUnit==='pool'){for(let x=S.cfg.poolOpen;x<S.cfg.poolClose;x++){const left=poolLeft(custDate,x);h+=`<div class="slot pool ${left?'free':'busy'}" style="cursor:default"><span class="t">${hr(x)}</span><span class="b">${hr(x)} - ${hr(x+1)}<small>${left?'متاح '+left+' تذكرة':'مكتمل'}</small></span></div>`}h+=`<div class="note">التذكرة: بالغ ${money(S.cfg.poolAdult)} · طفل ${money(S.cfg.poolChild)}</div>`}
+  if(custUnit==='pool'){for(let x=S.cfg.poolOpen;x<S.cfg.poolClose;x++){const left=poolLeft(custDate,x);h+=`<div class="slot pool ${left?'free':'busy'}" style="cursor:default"><span class="t">${hr(x)}</span><span class="b">${hr(x)} - ${hr(x+1)}<small>${poolBlock(custDate,x)?'مقفول · القاعة محجوزة':(left?'متاح '+left+' تذكرة':'مكتمل')}</small></span></div>`}h+=`<div class="note">التذكرة: بالغ ${money(S.cfg.poolAdult)} · طفل ${money(S.cfg.poolChild)}</div>`}
   if(custUnit==='hall'){HALLS.forEach(([hid,hn])=>{h+=`<div class="hname">${hn}</div>`;['am','pm'].forEach(p=>{const b=hallAt(custDate,p,hid);h+=`<div class="slot hall ${b?'busy':'free'}" style="cursor:default"><span class="t">${p==='am'?'صباحي':'مسائي'}</span><span class="b">${HALL_PARTS[p]}<small>${b?'محجوز':'متاح · '+money(p==='am'?S.cfg.hallAM:S.cfg.hallPM)}</small></span></div>`})});h+=`<div class="note">اليوم الكامل ${money(S.cfg.hallFull)} · العربون ${S.cfg.depositPct}% عند الحجز</div>`}
   h+='</div><div class="card"><b>📞 للحجز</b><div class="note">كلّم الاستقبال أو ابعت رسالة وهنأكد لك الميعاد (الأرقام هنا تجريبية).</div></div>';
   return h;
