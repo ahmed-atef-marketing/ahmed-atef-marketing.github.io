@@ -2579,7 +2579,7 @@ function viewCal(){
   const rev=S.payments.filter(p=>p.date===date).reduce((a,p)=>a+p.amount,0);
   const hrsBooked=pb.reduce((a,b)=>a+b.hrs,0),tick=pl.reduce((a,b)=>a+b.adult+b.child,0);
   const due=active().filter(b=>b.date===date).reduce((a,b)=>a+remOf(b),0);
-  let h=dateBar('dt',date)+`<div class="grid2" style="margin-bottom:12px"><div class="kpi"><b>${money(rev)}</b><span>تحصيل اليوم</span></div><div class="kpi"><b style="color:${due?'var(--bad)':'var(--ok)'}">${money(due)}</b><span>متبقي على حجوزات اليوم</span></div><div class="kpi"><b>${hrsBooked} / ${S.cfg.pitchClose-S.cfg.pitchOpen}</b><span>ساعات الملعب</span></div><div class="kpi"><b>${tick}</b><span>تذاكر حمام السباحة · القاعة: ${hl.length?'محجوزة':'فاضية'}</span></div></div>`;
+  let h=dateBar('dt',date)+`<div class="grid2" style="margin-bottom:12px"><div class="kpi"><b>${money(rev)}</b><span>تحصيل اليوم</span></div><div class="kpi"><b style="color:${due?'var(--bad)':'var(--ok)'}">${money(due)}</b><span>متبقي على حجوزات اليوم</span></div><div class="kpi"><b>${hrsBooked} / ${S.cfg.pitchClose-S.cfg.pitchOpen}</b><span>ساعات الملعب</span></div><div class="kpi"><b>${tick}</b><span>تذاكر حمام السباحة · القاعات: ${hl.length?hl.length+' حجز':'فاضية'}</span></div></div>`;
   h+=`<div class="chips">${[['all','الكل'],['pitch','⚽ الملعب'],['pool','🏊 حمام السباحة'],['hall','💍 القاعة'],['cafe','☕ الكافيه']].map(([k,l])=>`<button class="chip ${calUnit===k?'on':''}" data-u="${k}">${l}</button>`).join('')}</div>`;
   if(calUnit==='all'||calUnit==='pitch'){
     h+=`<div class="card"><h2><span>⚽ الملعب (بالساعة)</span><span class="note">صباحي ${S.cfg.pitchMorning} · مسائي ${S.cfg.pitchEvening}</span></h2>`;
